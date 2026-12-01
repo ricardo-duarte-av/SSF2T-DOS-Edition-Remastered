@@ -25,6 +25,7 @@ static volatile LONG g_cd_playing;
 static uint32_t g_play_from, g_play_len;  /* sectors */
 static LONGLONG g_play_t0, g_play_paused_at;
 static int g_cd_volume = 255;
+static int g_play_fast;                   /* the current play is the fast (near KO) part of the stage music */
 
 #include "sfx.h"
 #include "cdda_out.h"
@@ -131,6 +132,15 @@ static void __cdecl h_cd_status(REGS *r)
 {
     deliver_pending_safe();
     cd_update();
+    /* 1995 bug: when a player is close to KO the game switches the CD to the fast part of the music, and at the
+       next round it clears its flag but lets the CD go on, so the fast music lasts into the following rounds.
+       When the flag goes back to 0 the fast part is stopped: the game then starts the normal music again. */
+    if (g_play_fast && !G32(V->music_fast)) {
+        EnterCriticalSection(&g_cdcs);
+        g_play_fast = 0;
+        if (g_cd_playing) { g_cd_playing = 0; lg("CD: new round, fast music stopped"); }
+        LeaveCriticalSection(&g_cdcs);
+    }
     r->eax = (r->eax & 0xffff0000u) | ((g_cd_playing && !g_play_paused_at) ? 0x200 : 0);
 }
 static void __cdecl h_cd_get_toc(REGS *r)
@@ -157,9 +167,10 @@ static void __cdecl h_cd_play(REGS *r)
     EnterCriticalSection(&g_cdcs);
     g_play_from = a - 150; g_play_len = e - a; g_play_pos = 0;
     g_play_t0 = now_qpc(); g_play_paused_at = 0; g_cd_playing = 1;
+    g_play_fast = G32(V->music_fast) != 0;
     LeaveCriticalSection(&g_cdcs);
     int t = track_of(g_play_from);
-    lg("cd_play: traccia %d (+%u settori) per %.1f s", t >= 0 ? g_tr[t].num : -1, t >= 0 ? g_play_from - g_tr[t].lba : 0, g_play_len / 75.0);
+    lg("cd_play: traccia %d (+%u settori) per %.1f s%s", t >= 0 ? g_tr[t].num : -1, t >= 0 ? g_play_from - g_tr[t].lba : 0, g_play_len / 75.0, g_play_fast ? " (fast)" : "");
     r->eax &= 0xffff0000u;
 }
 static void __cdecl h_cd_stop(REGS *r)

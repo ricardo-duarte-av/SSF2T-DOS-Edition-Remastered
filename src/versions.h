@@ -25,6 +25,11 @@ typedef struct {
        (9 = code complete, Jab on Ryu then picks Akuma); P1 cursor (dword, P2 = P1 + 4, 0 = Ryu) */
     uint32_t akuma_timer, akuma_step, select_cursor;
     uint32_t fn_save_hiscores, fn_save_config;   /* what "Exit to DOS" calls before quitting */
+    /* Super (SSF2) characters: after a selection the game records the next presses (P1 counter word, P2 = +2;
+       P1 buffer = counter + 0xc, 7 words, P2 = +0xc) and compares them with its table (5 bytes per character:
+       Jab and the 4 directions, then Jab); a match sets the player's colour word (P2 = +2) to 8 or 9 = Super */
+    uint32_t super_count, super_table, colour;
+    uint32_t music_fast;          /* dword: 1 = the CD plays the fast (near KO) part of the stage music */
 } GAMEVER;
 
 static const GAMEVER g_versions[] = {
@@ -39,7 +44,8 @@ static const GAMEVER g_versions[] = {
         0x232728, 0x23272a,
         0x2dfce0, 1,
         0x2c93e6, 0x2c93ea, 0x2c83a4,
-        0x154d70, 0x145984 },
+        0x154d70, 0x145984,
+        0x2c93ee, 0x21cf72, 0x21d01e, 0x2c81b0 },
     {   "1.5 (official US patch)", 1908736, 0x8720f0dcu,
         0x115c84, 0x115f14, 0x142938, 0x142a58, 0x142a8b,
         0x146e70,
@@ -51,7 +57,8 @@ static const GAMEVER g_versions[] = {
         0x243bc8, 0x243bca,
         0x2f1180, 1,
         0x2da886, 0x2da88a, 0x2d9844,
-        0x15a00f, 0x14a7b8 },
+        0x15a00f, 0x14a7b8,
+        0x2da88e, 0x22db42, 0x22dbee, 0x2d9650 },
     {   "1.0 (original CD)", 1900544, 0xbf996840u,
         0x140d29, 0x1412a1, 0x1410d1, 0x1411f1, 0x141224,
         0x1452e1,
@@ -63,7 +70,8 @@ static const GAMEVER g_versions[] = {
         0x242588, 0x24258a,
         0x2f02bc, 0,
         0x2d8156, 0x2d815a, 0x2d7114,
-        0x157f63, 0x148a74 },
+        0x157f63, 0x148a74,
+        0x2d815e, 0x22c7f6, 0x22c8a2, 0x2d6f20 },
 };
 static const GAMEVER *V;
 

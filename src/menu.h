@@ -51,6 +51,8 @@ static void cfg_load(void)
     g_sfx_vol = ini_get("volume_effetti", 78);
     g_framelimit = ini_get("limitatore_frame", 1);
     g_akuma_easy = ini_get("akuma", 0);
+    g_super_easy = ini_get("super", 0);
+    g_panels = ini_get("pannelli_mosse", 1);
     if (getenv("SF2T_FRAMELIMIT")) g_framelimit = atoi(getenv("SF2T_FRAMELIMIT"));
     if (getenv("SF2T_SFXVOL")) g_sfx_vol = atoi(getenv("SF2T_SFXVOL"));
     for (int p = 0; p < 2; p++) for (int i = 0; i < 6; i++) {
@@ -69,6 +71,7 @@ static void cfg_save(void)
     WritePrivateProfileStringA("ssf2t", "artwork", g_art_sel > 0 ? g_art_files[g_art_sel - 1] : "", g_ini_path);
     WritePrivateProfileStringA("ssf2t", "language", g_lang_codes[g_lang], g_ini_path);
     ini_set("volume_musica", g_music_vol); ini_set("volume_effetti", g_sfx_vol); ini_set("limitatore_frame", g_framelimit); ini_set("akuma", g_akuma_easy);
+    ini_set("super", g_super_easy); ini_set("pannelli_mosse", g_panels);
     for (int p = 0; p < 2; p++) for (int i = 0; i < 6; i++) { char k[32]; sprintf(k, "pad%d_colpo%d", p + 1, i + 1); ini_set(k, (int)g_padbtn[p][i]); }
 }
 
@@ -103,7 +106,7 @@ static void set_fullscreen(int on) { g_fullscreen = on; platform_fullscreen(on);
 /* ------------------------------------------------------------------ voci del menu */
 enum { IT_HDR, IT_CHOICE, IT_PERC, IT_BTN, IT_ACT };
 typedef struct { int type; const char *label; int *val; const char **opts; int nopts; int arg; } ITEM;
-static const char *o_screen[2], *o_scale[3], *o_filter[4], *o_onoff[2], *o_artfit[2], *o_hits[6], *o_akuma[2];
+static const char *o_screen[2], *o_scale[3], *o_filter[4], *o_onoff[2], *o_artfit[2], *o_hits[6], *o_akuma[2], *o_super[2], *o_panels[3];
 static int g_dummy;
 static void menu_strings(void)
 {
@@ -112,6 +115,8 @@ static void menu_strings(void)
     o_filter[0] = T(S_O_SHARP); o_filter[1] = T(S_O_SOFT); o_filter[2] = T(S_O_SCANLINES); o_filter[3] = T(S_O_CRT);
     o_onoff[0] = T(S_O_NO); o_onoff[1] = T(S_O_YES);
     o_akuma[0] = T(S_O_AKUMA_CODE); o_akuma[1] = T(S_O_AKUMA_EASY);
+    o_super[0] = T(S_O_AKUMA_CODE); o_super[1] = T(S_O_SUPER_EASY);
+    o_panels[0] = T(S_O_NO); o_panels[1] = T(S_O_PLAYER1); o_panels[2] = T(S_O_PLAYER2);
     o_artfit[0] = T(S_O_ART_FILL); o_artfit[1] = T(S_O_ART_FIT);
     for (int i = 0; i < 6; i++) o_hits[i] = T(S_HIT_LP + i);
     g_art_opts[0] = T(S_O_NONE);
@@ -137,6 +142,9 @@ static void menu_build(void)
     ADD(IT_CHOICE, T(S_ART_IMAGE), &g_art_sel, g_art_opts, g_art_n, 2);
     ADD(IT_CHOICE, T(S_ART_FIT), &g_art_fit, o_artfit, 2, 0);
     ADD(IT_PERC, T(S_GAME_SIZE), &g_game_size, NULL, 0, 5);
+#ifdef _WIN32   /* move list panels: drawn with GDI, not on Linux yet */
+    ADD(IT_CHOICE, T(S_PANELS), &g_panels, o_panels, 3, 0);
+#endif
     ADD(IT_ACT, T(S_ART_OPEN), NULL, NULL, 0, 4);
     ADD(IT_HDR, T(S_HDR_AUDIO), NULL, NULL, 0, 0);
     ADD(IT_PERC, T(S_MUSIC_VOL), &g_music_vol, NULL, 0, 0);
@@ -145,6 +153,7 @@ static void menu_build(void)
     ADD(IT_CHOICE, T(S_LANGUAGE), &g_lang, g_lang_names, L_COUNT, 5);
     ADD(IT_CHOICE, T(S_FRAMELIMIT), &g_framelimit, o_onoff, 2, 0);
     ADD(IT_CHOICE, T(S_AKUMA), &g_akuma_easy, o_akuma, 2, 0);
+    ADD(IT_CHOICE, T(S_SUPER), &g_super_easy, o_super, 2, 0);
     for (int p = 0; p < 2; p++) {
         ADD(IT_HDR, T(p ? S_HDR_PAD2 : S_HDR_PAD1), NULL, NULL, 0, 0);
         for (int i = 0; i < 6; i++) ADD(IT_BTN, o_hits[i], &g_dummy, NULL, 0, p * 6 + i);

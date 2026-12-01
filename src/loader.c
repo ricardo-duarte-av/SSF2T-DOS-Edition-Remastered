@@ -27,6 +27,7 @@ static int g_scale = 3;
 static volatile LONG g_quit;
 #include "video_d3d.h"
 #include "artwork.h"
+#include "panels.h"
 #include "menu.h"
 
 static char g_base_dir[MAX_PATH];   /* folder of ssf2t.exe: everything is relative to it */
@@ -128,6 +129,13 @@ static DWORD WINAPI ui_thread(LPVOID p)
                 while (e && *e && wn < 16) { char *q; wa[wn] = strtoul(e, &q, 16); wv[wn++] = -1; if (q == e) break; e = *q == ',' ? q + 1 : q; } }
             if (V && g_base) for (int i = 0; i < wn; i++) { int v = G8(wa[i]); if (v != wv[i]) { wv[i] = v; lg("WATCH f%ld %06x=%02x", (long)g_frames, wa[i], v); } }
         }
+        {   /* test: SF2T_POKE=frame:addr:word,... writes a game word at that frame */
+            static long pf[32]; static uint32_t pa[32], pv[32]; static int pn = -1, pi;
+            if (pn < 0) { pn = 0; const char *e = getenv("SF2T_POKE");
+                while (e && *e && pn < 32) { char *q; pf[pn] = strtol(e, &q, 10); if (*q != ':') break; pa[pn] = strtoul(q + 1, &q, 16); if (*q != ':') break;
+                    pv[pn++] = strtoul(q + 1, &q, 16); e = *q == ',' ? q + 1 : q; } }
+            while (V && g_base && pi < pn && g_frames >= pf[pi]) { G16(pa[pi]) = (uint16_t)pv[pi]; lg("POKE f%ld %06x=%04x", (long)g_frames, pa[pi], pv[pi]); pi++; }
+        }
         {   /* test: SF2T_RAWSC=frame:byte,... pushes raw keyboard bytes (no automatic release) */
             static long rf[64]; static int rb[64], rn = -1, ri;
             if (rn < 0) { rn = 0; const char *e = getenv("SF2T_RAWSC");
@@ -205,6 +213,7 @@ static DWORD WINAPI ui_thread(LPVOID p)
         }
         pad_poll();
         akuma_shortcut(GetForegroundWindow() == g_hwnd && (GetAsyncKeyState(VK_TAB) & 0x8000));
+        super_shortcut(GetForegroundWindow() == g_hwnd && (GetAsyncKeyState(VK_BACK) & 0x8000));
         MsgWaitForMultipleObjects(0, NULL, FALSE, 5, QS_ALLINPUT);
     }
     return 0;

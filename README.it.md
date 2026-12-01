@@ -25,7 +25,9 @@ Farlo girare oggi è un'impresa: extender DOS, controllo del CD, configurazione 
 * **🖼️ Artwork e cornici**: metti qualsiasi PNG/JPG nella cartella `artwork`. Le immagini opache riempiono i lati, le cornici trasparenti vanno sopra il gioco, con dimensione regolabile. È inclusa una cornice originale di esempio.
 * **🎮 Gamepad**: XInput (Xbox e compatibili) per due giocatori, tasti rimappabili, croce e stick, funziona anche nei menu del gioco
 * **🎵 La colonna sonora del CD**, letta dalla tua immagine del disco e mixata con gli effetti originali, con volumi separati
-* **👹 Scorciatoia per Akuma**: il boss segreto con una combinazione di tasti, senza codice (facoltativa)
+* **👹 Scorciatoie per Akuma e per i personaggi Super**: il boss segreto, o la vecchia versione "Super" di qualsiasi lottatore, tenendo premuto un tasto, senza codice (facoltative)
+* **📜 Pannelli delle mosse**: ai lati del gioco Super Combo, mosse speciali e consigli del tuo personaggio, che cambiano col cursore nella selezione
+* **🎵 Correzione della musica accelerata**: la musica veloce "vicino al KO" non si trascina più nei round successivi (un bug del gioco del 1995)
 * **🌍 Multilingua**: italiano, inglese, portoghese, spagnolo (menu e setup)
 * **💿 Setup con un clic** da quasi ogni immagine (CUE/BIN, MDS/MDF, CCD/IMG, NRG, ISO + tracce MP3/OGG/FLAC/WAV), oppure da un'installazione esistente, **con le patch ufficiali 1.5 / 1.6 applicate in automatico**
 * **📁 Completamente portatile**: una cartella sola, solo percorsi relativi. Rinominala, spostala, mettila su una chiavetta.
@@ -127,21 +129,24 @@ I codici originali funzionano, da tastiera o da pad:
 
 * **Giocare con Akuma**: nella selezione dei personaggi tieni il cursore circa 2 secondi su **Ryu → T. Hawk → Guile → Cammy → Ryu**, poi premi **pugno debole**. Non perdere tempo tra una tappa e l'altra: la selezione ha un tempo limite.
   **Scorciatoia:** imposta *F1 → Gioco → Akuma* su *Back/Tab + pugno debole*. Poi metti il cursore su Ryu, tieni premuto **Back** sul pad (o **Tab** sulla tastiera) e premi pugno debole. Il loader completa per te il codice del gioco, quindi funziona esattamente come l'originale.
-* **Versione "Super" (vecchia) di un personaggio**: scegli col pugno debole, inserisci subito il codice a 4 direzioni del personaggio, poi di nuovo pugno debole. Per esempio, Ryu è Destra, Destra, Destra, Sinistra.
+* **Versione "Super" (vecchia) di un personaggio**: scegli col pugno debole, inserisci subito il codice a 4 direzioni del personaggio, poi di nuovo pugno debole. Per esempio, Ryu è Destra, Destra, Destra, Sinistra. Hai circa un secondo.
+  **Scorciatoia:** imposta *F1 → Gioco → Personaggi Super* su *Tieni Start/Backspace*. Poi tieni premuto **Start** sul pad (o **Backspace** sulla tastiera) mentre scegli il personaggio con un pulsante qualsiasi. Il loader inserisce per te il codice del gioco per quel personaggio, quindi funziona come l'originale (si risente il nome del personaggio). Le versioni Super non hanno la Super Combo.
 * **Colori**: ogni pulsante di pugno e calcio dà un colore diverso. Tenere premuti uno o due pulsanti mentre scegli ne dà altri due.
 
 ## Menu impostazioni (F1)
 
 * **Video**: finestra/schermo intero, proporzioni (4:3, 4:3 a multipli interi, adatta), filtro (**Nitido**, **Morbido**, **Scanline**, **CRT**), intensità scanline, curvatura, maschera dei fosfori, bagliore, vignettatura
-* **Artwork**: immagine dalla cartella `artwork`, adattamento, dimensione del gioco (per allinearlo alla finestra di una cornice), apri cartella
+* **Artwork**: immagine dalla cartella `artwork`, adattamento, dimensione del gioco (per allinearlo alla finestra di una cornice), **pannelli delle mosse** (no, giocatore 1, giocatore 2), apri cartella
+
+  **Pannelli delle mosse.** Se ai lati c'è spazio (schermo 16:9 con il gioco in 4:3), il loader disegna due pannelli per il personaggio del giocatore 1 (o 2): consigli a sinistra, Super Combo e mosse speciali a destra. Seguono il cursore nella selezione e restano durante l'incontro, anche sopra l'artwork. Il testo resta sempre dentro il suo pannello (se serve il carattere si rimpicciolisce), su fondo scuro, quindi si legge sopra qualunque cornice. La cornice di esempio `example_panels.png` ha i due riquadri esattamente dove vanno i pannelli (colori ispirati agli artwork del gioco, nessuna immagine originale). Le direzioni sono per un giocatore rivolto a destra; `[←]` vuol dire tieni premuto circa 2 secondi (carica). Servono Direct3D (non il ripiego GDI).
 * **Audio**: volume musica ed effetti
-* **Gioco**: **lingua** (English, Italiano, Português, Español), limitatore di frame, **scorciatoia per Akuma**
+* **Gioco**: **lingua** (English, Italiano, Português, Español), limitatore di frame, **scorciatoia per Akuma**, **scorciatoia per i personaggi Super**
 * **Pad giocatore 1 / 2**: i sei colpi si assegnano a qualsiasi pulsante
 
 La lingua parte da quella di Windows e si cambia dal menu; la usa anche il setup.
 
 ### Artwork e cornici
-Un'**immagine opaca** viene disegnata ai lati del gioco. Un **PNG con trasparenza** (cornice con lo "schermo" trasparente) va **sopra** il gioco: se il foro è più piccolo, riduci *Dimensione gioco*. Vanno bene le cornici 16:9 di MAME/RetroArch con schermo 4:3. È incluso un esempio originale (`example_cabinet.png`); nessuna cornice di terzi viene inclusa o scaricata.
+Un'**immagine opaca** viene disegnata ai lati del gioco. Un **PNG con trasparenza** (cornice con lo "schermo" trasparente) va **sopra** il gioco: se il foro è più piccolo, riduci *Dimensione gioco*. Vanno bene le cornici 16:9 di MAME/RetroArch con schermo 4:3. Sono inclusi due esempi originali (`example_cabinet.png` ed `example_panels.png`, fatto per i pannelli delle mosse); nessuna cornice di terzi viene inclusa o scaricata.
 
 ## Riga di comando
 

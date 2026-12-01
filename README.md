@@ -25,7 +25,9 @@ Running it today is a chore: DOS extender, CD checks, Sound Blaster setup, CD au
 * **🖼️ Artwork and bezels**: drop any PNG/JPG into `artwork`. Opaque images fill the sides; transparent bezels go over the game, with adjustable game size. An original cabinet example is included.
 * **🎮 Gamepads**: XInput (Xbox and compatibles) for two players, remappable buttons, D-pad and stick, and working game menus
 * **🎵 The CD soundtrack**, read from your own disc image and mixed with the original sound effects, with separate music and effects volume
-* **👹 Akuma shortcut**: pick the secret boss with one button combination, no code needed (optional)
+* **👹 Akuma and Super character shortcuts**: pick the secret boss, or the old "Super" version of any fighter, with one button held, no code needed (optional)
+* **📜 Move list panels**: at the sides of the game, the Super Combo, special moves and tips of your character, changing with the cursor on the select screen
+* **🎵 Music speed-up fix**: the fast "near KO" music no longer carries over into the next rounds (a bug of the 1995 game)
 * **🌍 Multi-language**: English, Italiano, Português, Español (menu and setup)
 * **💿 One-click setup** from almost any disc image (CUE/BIN, MDS/MDF, CCD/IMG, NRG, ISO + MP3/OGG/FLAC/WAV tracks), or from an existing installation, **and the official 1.5 / 1.6 patches applied automatically**
 * **📁 Fully portable**: one folder and relative paths only. Rename it, move it, put it on a USB stick.
@@ -137,15 +139,16 @@ The original codes work, keyboard or pad:
 
 * **Play as Akuma**: on the player select screen, rest the cursor about 2 seconds each on **Ryu → T. Hawk → Guile → Cammy → Ryu**, then press **Jab** (light punch). Be quick between stops: the select screen has a time limit.
   **Shortcut:** set *F1 → Game → Akuma* to *Back/Tab + Jab*. Then put the cursor on Ryu, hold **Back** on the pad (or **Tab** on the keyboard) and press Jab. The loader completes the game's own code for you, so it works exactly like the original.
-* **"Super" (old) version of a character**: select with Jab, quickly enter the character's 4-direction code, then press Jab again. For example, Ryu is Right, Right, Right, Left.
+* **"Super" (old) version of a character**: select with Jab, quickly enter the character's 4-direction code, then press Jab again. For example, Ryu is Right, Right, Right, Left. You only have about one second.
+  **Shortcut:** set *F1 → Game → Super characters* to *Hold Start/Backspace*. Then hold **Start** on the pad (or **Backspace** on the keyboard) while you select the character with any button. The loader types the game's own code for that character, so it works exactly like the original (you hear the character's name again). Super versions have no Super Combo.
 * **Colours**: each punch and kick button picks a different colour. Holding one or two buttons while choosing gives two more.
 
 ## Settings menu (F1)
 
 * **Video**: window or fullscreen; aspect (4:3, integer-scaled 4:3, stretch); filter (**Sharp**, **Smooth**, **Scanline**, **CRT**); scanline strength; curvature, phosphor mask, glow and vignette for CRT
-* **Artwork**: pick an image from the `artwork` folder, choose how it fits, set the game size (to line up with a bezel's window), and open the folder
+* **Artwork**: pick an image from the `artwork` folder, choose how it fits, set the game size (to line up with a bezel's window), **move list panels** (off, player 1, player 2), and open the folder
 * **Audio**: music volume, effects volume
-* **Game**: **language** (English, Italiano, Português, Español), frame limiter, **Akuma shortcut**
+* **Game**: **language** (English, Italiano, Português, Español), frame limiter, **Akuma shortcut**, **Super characters shortcut**
 * **Player 1 / 2 pad**: assign the six attacks to any button (A B X Y LB RB LT RT L3 R3)
 
 The language defaults to your Windows language and can be changed from the menu. The setup windows use it too.
@@ -155,7 +158,9 @@ Put images in the `artwork` folder and choose one in the menu. The folder is rea
 * An **opaque image** (for example a 16:9 picture) is drawn on both sides of the game.
 * A **PNG with transparency** (a bezel with a transparent "screen") is drawn **over** the game. If the hole is smaller than the screen, lower *Game size* until it fits. 16:9 bezels made for MAME or RetroArch with a 4:3 screen work.
 
-An original example, `example_cabinet.png`, is included. No third-party artwork is shipped or downloaded.
+Two original examples are included: `example_cabinet.png` and `example_panels.png`, made for the move list panels (its two frames are exactly where the panels go; colours inspired by the game's artwork, no image from it). No third-party artwork is shipped or downloaded.
+
+**Move list panels.** When there is room at the sides (a 16:9 screen with the game in 4:3), the loader draws two panels for the character of player 1 (or player 2, set in *F1 → Artwork*): tips on the left, Super Combo and special moves on the right. They follow the cursor on the player select screen and stay during the fight, over the artwork too. The text always stays inside its panel (the font gets smaller if needed) on a dark background, so it reads over any bezel. Directions are shown for a player facing right; `[←]` means hold about 2 seconds (charge). They need Direct3D (not the GDI fallback).
 
 ## Command line
 

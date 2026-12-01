@@ -41,6 +41,8 @@ static uint32_t slot_mask(int player, int slot) { return slot < 4 ? g_dirmask[sl
 
 static int g_akuma_easy;          /* F1 > Game > Akuma: 1 = holding Back (pad) or Tab completes the secret code */
 static int g_akuma_hold[2];       /* set by the pad code each frame: player n holds Back */
+static int g_super_easy;          /* F1 > Game > Super characters: 1 = holding Start (pad) or Backspace while selecting */
+static int g_super_hold[2];       /* player n holds Start */
 static int g_menu_capture = -1;
 static void menu_set_open(int on);
 static void menu_move(int dir);
@@ -113,6 +115,7 @@ static void pad_apply(int player, uint32_t now)
     if ((diff & XB_START) && !(now & XB_BACK)) send_scan(0x1c, (now & XB_START) != 0);   /* Start = Enter */
     /* Back + another button (Akuma shortcut) is a combination too: no Esc on release */
     g_akuma_hold[player] = (now & XB_BACK) != 0;
+    g_super_hold[player] = (now & XB_START) != 0;
     if ((now & XB_BACK) && (now & ~prev & ~XB_BACK)) g_back_combo[player] = 1;
     /* Back = Esc, inviato al rilascio: cosi' Back+Start (menu F1) non manda Esc al gioco */
     if ((diff & XB_BACK) && !(now & XB_BACK)) {
@@ -206,5 +209,25 @@ static void akuma_shortcut(int tab)
         uint32_t step = V->akuma_step + 2 * p, timer = V->akuma_timer + 2 * p;
         if (G32(V->select_cursor + 4 * p) != 0 || G16(step) > 9) continue;
         G16(step) = 9; G16(timer) = 0x500;
+    }
+}
+/* Super shortcut: right after a selection the game listens for the Super code (Jab, 4 directions, Jab, about
+   one second). While the player holds Start (or Backspace), the code for the character under the cursor is put in
+   the game's own buffer, read from the game's own table: the game then checks it and picks the Super version,
+   with its voice sample, exactly as if the code had been typed.
+   bs: Backspace is held in the game window (called by the window loop). */
+static void super_shortcut(int bs)
+{
+    if (!g_super_easy || !V || !g_base) return;
+    for (int p = 0; p < 2; p++) {
+        if (!(g_super_hold[p] || bs)) continue;
+        uint32_t cnt = V->super_count + 2 * p, buf = V->super_count + 0xc + 0xc * p;
+        uint32_t ch = G32(V->select_cursor + 4 * p);
+        uint16_t n = G16(cnt);
+        if (ch > 15 || n == 0 || n == 7 || G16(V->colour + 2 * p) >= 8) continue;
+        for (int i = 0; i < 5; i++) G16(buf + 2 + 2 * i) = G8(V->super_table + 5 * ch + i);
+        G16(buf + 12) = 0x10;
+        G16(cnt) = 7;
+        static int nlog; if (nlog++ < 8) lg("Super shortcut: player %d, character %u", p + 1, ch);
     }
 }

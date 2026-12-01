@@ -2,7 +2,8 @@
 
 The Linux version is the same loader as the Windows one, rebuilt natively: no Wine, no Proton, no DOSBox. It
 offers the same features: setup from the disc image, official patches, CD music, filters, artwork, the F1 menu,
-gamepads, the Akuma shortcut, saving when the window is closed. It ships as a single AppImage.
+gamepads, the Akuma and Super shortcuts, saving when the window is closed. It ships as a single AppImage.
+Not yet on Linux: the move list side panels (*F1 → Artwork*), which the Windows version draws with GDI.
 
 ## Running it
 

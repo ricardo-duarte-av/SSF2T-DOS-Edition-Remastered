@@ -22,6 +22,7 @@ extern char **environ;
 #include "gamepad.h"
 #include "video_gl.h"
 #include "artwork_gl.h"
+static int g_panels;                /* move list panels (panels.h): Windows only for now, drawn with GDI */
 #include "menu.h"
 #include "setup.h"
 
@@ -364,7 +365,7 @@ static void key_event(const SDL_KeyboardEvent *k)
 }
 
 /* test options, as on Windows: SF2T_SHOT, SF2T_SHOTFINAL, SF2T_EXIT, SF2T_AUTOKEY, SF2T_AUTOVK, SF2T_RAWSC,
-   SF2T_CLOSEAT, SF2T_WATCH, SF2T_MEMDUMP (and SF2T_FAKEPAD in gamepad.h) */
+   SF2T_CLOSEAT, SF2T_WATCH, SF2T_POKE, SF2T_MEMDUMP (and SF2T_FAKEPAD in gamepad.h) */
 static void test_hooks(LONG last)
 {
     LONG f = g_frames;
@@ -386,6 +387,12 @@ static void test_hooks(LONG last)
     if (wn < 0) { wn = 0; const char *e = getenv("SF2T_WATCH");
         while (e && *e && wn < 16) { char *q; wa[wn] = strtoul(e, &q, 16); wv[wn++] = -1; if (q == e) break; e = *q == ',' ? q + 1 : q; } }
     if (V && g_base) for (int i = 0; i < wn; i++) { int v = G8(wa[i]); if (v != wv[i]) { wv[i] = v; lg("WATCH f%ld %06x=%02x", (long)f, wa[i], v); } }
+    /* SF2T_POKE=frame:addr:word,... writes a game word at that frame */
+    static long pf[32]; static uint32_t pa[32], pv[32]; static int pn = -1, pi;
+    if (pn < 0) { pn = 0; const char *e = getenv("SF2T_POKE");
+        while (e && *e && pn < 32) { char *q; pf[pn] = strtol(e, &q, 10); if (*q != ':') break; pa[pn] = strtoul(q + 1, &q, 16); if (*q != ':') break;
+            pv[pn++] = strtoul(q + 1, &q, 16); e = *q == ',' ? q + 1 : q; } }
+    while (V && g_base && pi < pn && f >= pf[pi]) { G16(pa[pi]) = (uint16_t)pv[pi]; lg("POKE f%ld %06x=%04x", (long)f, pa[pi], pv[pi]); pi++; }
     static long rf[64]; static int rb[64], rn = -1, ri;
     if (rn < 0) { rn = 0; const char *e = getenv("SF2T_RAWSC");
         while (e && *e && rn < 64) { char *q; rf[rn] = strtol(e, &q, 10); if (*q != ':') break; rb[rn++] = (int)strtol(q + 1, &q, 16); e = *q == ',' ? q + 1 : q; } }
@@ -526,6 +533,7 @@ int main(int argc, char **argv)
             pad_poll();
             SDL_WindowFlags wf = SDL_GetWindowFlags(g_win);
             akuma_shortcut((wf & SDL_WINDOW_INPUT_FOCUS) && SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB]);
+            super_shortcut((wf & SDL_WINDOW_INPUT_FOCUS) && SDL_GetKeyboardState(NULL)[SDL_SCANCODE_BACKSPACE]);
         }
         LONG f = g_frames;
         if (f != last || g_ovl_dirty) { last = f; gl_present(g_win, g_vga, g_pal, 1); }   /* waits for the vertical blank */

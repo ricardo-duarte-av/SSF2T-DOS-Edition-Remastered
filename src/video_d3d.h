@@ -37,7 +37,7 @@ typedef struct {
     float out_w, out_h, view_x, view_y;
     float view_w, view_h, filter, scan;
     float curve, mask, vignette, ovl_on;
-    float bloom, art_on, art_alpha, pad1;
+    float bloom, art_on, art_alpha, side_on;
     float art_x, art_y, art_w, art_h;
 } CBPARAMS;
 
@@ -46,9 +46,10 @@ static const char g_hlsl[] =
 "Texture2D<float4> tPal : register(t1);\n"
 "Texture2D<float4> tOvl : register(t2);\n"
 "Texture2D<float4> tArt : register(t3);\n"
+"Texture2D<float4> tSide : register(t4);\n"
 "SamplerState sLin : register(s0);\n"
 "cbuffer P : register(b0) { float2 outSize; float2 viewPos; float2 viewSize; float filt; float scan;\n"
-"                           float curve; float mask; float vign; float ovlOn; float bloom; float artOn; float artAlpha; float pad1;\n"
+"                           float curve; float mask; float vign; float ovlOn; float bloom; float artOn; float artAlpha; float sideOn;\n"
 "                           float2 artPos; float2 artSize; };\n"
 "void VS(uint id : SV_VertexID, out float4 pos : SV_Position) {\n"
 "  float2 uv = float2((id << 1) & 2, id & 2); pos = float4(uv * float2(2, -2) + float2(-1, 1), 0, 1); }\n"
@@ -90,6 +91,7 @@ static const char g_hlsl[] =
 "    }\n"
 "  }\n"
 "  if (artOn > 0) { if (!inside) col = art.rgb * art.a; else if (artAlpha > 0) col = lerp(col, art.rgb, art.a); }\n"
+"  if (sideOn > 0 && !inside) { float4 s = tSide.Load(int3(int2(pos.xy), 0)); col = lerp(col, s.rgb, s.a); }\n"
 "  if (ovlOn > 0 && inside) { float4 o = tOvl.Sample(sLin, uv0); col = lerp(col, o.rgb, o.a); }\n"
 "  return float4(col, 1);\n"
 "}\n";
@@ -202,6 +204,9 @@ static void d3d_resize(void)
 struct VIDCFG { int scale, filter, scan, curve, mask, vignette, bloom; };
 static struct VIDCFG g_vid = { 0, 0, 60, 30, 1, 1, 1 };
 
+static void panels_update(int vx, int vy, int vw, int vh);
+static int g_side_on;
+static ID3D11ShaderResourceView *g_s_side;
 static void d3d_present(const uint8_t *vga, const uint8_t *pal6, int ovl_on, int vsync)
 {
     d3d_resize();
@@ -214,7 +219,9 @@ static void d3d_present(const uint8_t *vga, const uint8_t *pal6, int ovl_on, int
     d3d_upload(g_t_pal, pal, 1024, 1);
     if (ovl_on && InterlockedExchange(&g_ovl_dirty, 0)) d3d_upload(g_t_ovl, g_ovl, OVL_W * 4, OVL_H);
     int vx, vy, vw, vh; view_rect(g_bb_w, g_bb_h, g_vid.scale, &vx, &vy, &vw, &vh);
+    panels_update(vx, vy, vw, vh);
     CBPARAMS p = {0};
+    p.side_on = g_side_on && g_s_side ? 1.0f : 0.0f;
     p.out_w = (float)g_bb_w; p.out_h = (float)g_bb_h; p.view_x = (float)vx; p.view_y = (float)vy; p.view_w = (float)vw; p.view_h = (float)vh;
     p.filter = (float)g_vid.filter; p.scan = g_vid.scan / 100.0f; p.curve = g_vid.curve / 100.0f * 0.6f;
     p.mask = g_vid.mask ? 0.35f : 0.0f; p.vignette = g_vid.vignette ? 0.35f : 0.0f; p.ovl_on = ovl_on ? 1.0f : 0.0f;
@@ -235,8 +242,8 @@ static void d3d_present(const uint8_t *vga, const uint8_t *pal6, int ovl_on, int
     ID3D11DeviceContext_IASetInputLayout(g_ctx, NULL);
     ID3D11DeviceContext_VSSetShader(g_ctx, g_vs, NULL, 0);
     ID3D11DeviceContext_PSSetShader(g_ctx, g_ps, NULL, 0);
-    ID3D11ShaderResourceView *srv[4] = { g_s_idx, g_s_pal, g_s_ovl, g_s_art };
-    ID3D11DeviceContext_PSSetShaderResources(g_ctx, 0, 4, srv);
+    ID3D11ShaderResourceView *srv[5] = { g_s_idx, g_s_pal, g_s_ovl, g_s_art, g_s_side };
+    ID3D11DeviceContext_PSSetShaderResources(g_ctx, 0, 5, srv);
     ID3D11DeviceContext_PSSetSamplers(g_ctx, 0, 1, &g_samp_lin);
     ID3D11DeviceContext_PSSetConstantBuffers(g_ctx, 0, 1, &g_cb);
     ID3D11DeviceContext_Draw(g_ctx, 3, 0);
