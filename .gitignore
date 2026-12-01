@@ -35,3 +35,7 @@ ssf2t.exe
 *.flac
 
 __pycache__/
+
+# your own disc image / test data
+/origin/
+/build/

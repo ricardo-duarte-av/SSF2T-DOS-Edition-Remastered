@@ -33,6 +33,7 @@ static void cdda_fill(int16_t *out)
     if (g_cdda_dump) { fwrite(out, 1, CDDA_BYTES, g_cdda_dump); g_cdda_dumped += CDDA_BYTES; }
 }
 
+#ifdef _WIN32
 static DWORD WINAPI cdda_thread(LPVOID p)
 {
     (void)p;
@@ -63,6 +64,27 @@ static DWORD WINAPI cdda_thread(LPVOID p)
     }
     return 0;
 }
+#else
+/* Linux: the window process plays the sound; the mix goes into a ring in the shared memory, kept ~80 ms ahead */
+static DWORD WINAPI cdda_thread(LPVOID p)
+{
+    (void)p;
+    static int16_t buf[CDDA_BYTES / 2];
+    lg("CDDA: audio output through the window process (44,1 kHz stereo)");
+    for (;;) {
+        uint32_t w = g_sh->audio_w, r = __atomic_load_n(&g_sh->audio_r, __ATOMIC_ACQUIRE);
+        if (w - r + CDDA_FRAMES > CDDA_BUFS * CDDA_FRAMES) { Sleep(2); continue; }
+        cdda_fill(buf);
+        for (int i = 0; i < CDDA_FRAMES; i++) {
+            uint32_t k = (w + i) & (AUDIO_RING - 1);
+            g_sh->audio[k * 2] = buf[i * 2]; g_sh->audio[k * 2 + 1] = buf[i * 2 + 1];
+        }
+        __atomic_store_n(&g_sh->audio_w, w + CDDA_FRAMES, __ATOMIC_RELEASE);
+        if (g_cdda_dump && g_cdda_dumped > 44100 * 4 * 120) { fclose(g_cdda_dump); g_cdda_dump = NULL; lg("CDDA: dump chiuso"); }
+    }
+    return 0;
+}
+#endif
 
 static void cdda_start(void)
 {

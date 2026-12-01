@@ -7,6 +7,8 @@
 | **LZMA SDK** (7z reader) by Igor Pavlov | `third_party/lzma/` | Public domain |
 | **dr_mp3**, **dr_flac**, **dr_wav** by David Reid | `third_party/dr_*.h` | Public domain (Unlicense) or MIT-0, your choice |
 | **stb_vorbis** by Sean Barrett and contributors | `third_party/stb_vorbis.c` | Public domain (Unlicense) or MIT, your choice |
+| **stb_image** by Sean Barrett and contributors (artwork loading, Linux version) | `third_party/stb_image.h` | Public domain (Unlicense) or MIT, your choice |
+| **SDL3** (window, OpenGL, sound, gamepads, file dialogs; Linux version, linked statically into the AppImage, downloaded at build time) | not in the repository | zlib licence |
 | **DejaVu Sans Mono Bold** glyphs, rasterised to an 8×16 bitmap font for the settings menu | `src/font.h` | Bitstream Vera / DejaVu font licence (free use, modification and redistribution) |
 
 The example bezel `artwork/example_cabinet.png` and the application icon `res/ssf2t.ico` were made for this project and are covered by the project's MIT licence.

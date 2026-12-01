@@ -1,6 +1,6 @@
 # SSF2T DOS Edition Remastered
 
-**La dimenticata versione PC CD-ROM di *Super Street Fighter II Turbo* (Eurocom / GameTek, 1995), nativa su Windows moderno. Niente DOSBox e nessun compromesso: suona la sua colonna sonora esclusiva su CD, e in più hai gamepad, filtri CRT, cornici e un menu impostazioni completo.**
+**La dimenticata versione PC CD-ROM di *Super Street Fighter II Turbo* (Eurocom / GameTek, 1995), nativa su Windows moderno e su Linux. Niente DOSBox e nessun compromesso: suona la sua colonna sonora esclusiva su CD, e in più hai gamepad, filtri CRT, cornici e un menu impostazioni completo.**
 
 *[Read in English](README.md)*
 
@@ -40,6 +40,15 @@ Il codice del gioco non è modificato e il progetto non contiene nessun file del
 3. Aspetta qualche secondo (estrazione dei file e conversione delle tracce audio) e gioca.
 
 Per rifare il setup: `ssf2t.exe --setup`, oppure cancella la cartella `game`.
+
+### Linux
+
+C'è anche una versione nativa per Linux, in un solo AppImage, con le stesse funzioni. Niente Wine, niente Proton, nessuna libreria a 32 bit.
+
+1. Scarica `SSF2T-x86_64.AppImage` dalla pagina [Releases](../../releases).
+2. `chmod +x SSF2T-x86_64.AppImage` e avvialo. Il setup chiede l'immagine del disco, come su Windows.
+
+Tutto ciò che crea il setup, le impostazioni e le cartelle `patches` e `artwork` stanno in **`ssf2t-data` accanto all'AppImage**. Come gamepad va bene qualsiasi controller riconosciuto da SDL. Dettagli, requisiti e funzionamento: **[docs/LINUX.md](docs/LINUX.md)** (in inglese).
 
 ### Immagini supportate
 
@@ -143,7 +152,7 @@ Un'**immagine opaca** viene disegnata ai lati del gioco. Un **PNG con trasparenz
 
 ## Come funziona
 
-`ssf2t.exe` non emula un PC: carica l'eseguibile originale a 32 bit (`SF2TURBO.EXE`, programma Borland DPMI32) in un normale processo Windows e sostituisce l'hardware DOS: video Direct3D 11, timer e tastiera emulati, mixer al posto dei driver HMI, unità CD virtuale per la musica, gamepad XInput. Dettagli in [docs/TECHNICAL.md](docs/TECHNICAL.md) (in inglese).
+`ssf2t.exe` non emula un PC: carica l'eseguibile originale a 32 bit (`SF2TURBO.EXE`, programma Borland DPMI32) in un normale processo Windows e sostituisce l'hardware DOS: video Direct3D 11, timer e tastiera emulati, mixer al posto dei driver HMI, unità CD virtuale per la musica, gamepad XInput. Su Linux lo stesso codice gira in un processo di gioco a 32 bit, accanto a una finestra SDL3/OpenGL a 64 bit: vedi [docs/LINUX.md](docs/LINUX.md). Dettagli in [docs/TECHNICAL.md](docs/TECHNICAL.md) (in inglese).
 
 ## Compilare
 
@@ -155,6 +164,8 @@ make                                        # -> ssf2t.exe
 make dist                                   # -> dist/ssf2t.zip
 # Windows: MSYS2, shell "MINGW32": pacman -S mingw-w64-i686-gcc make ; make CC=gcc
 ```
+
+**Versione nativa Linux**: `make linux` oppure `make appimage` (servono `gcc-multilib`, `cmake` e gli header per compilare SDL3, elencati in [docs/LINUX.md](docs/LINUX.md)).
 
 ## Problemi comuni
 

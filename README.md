@@ -1,6 +1,6 @@
 # SSF2T DOS Edition Remastered
 
-**The forgotten PC CD-ROM version of *Super Street Fighter II Turbo* (Eurocom / GameTek, 1995), running natively on modern Windows. No DOSBox, no compromises: its exclusive CD soundtrack plays, and gamepads, CRT filters, bezels and a full settings menu are added on top.**
+**The forgotten PC CD-ROM version of *Super Street Fighter II Turbo* (Eurocom / GameTek, 1995), running natively on modern Windows and Linux. No DOSBox, no compromises: its exclusive CD soundtrack plays, and gamepads, CRT filters, bezels and a full settings menu are added on top.**
 
 *[Leggimi in italiano](README.it.md)*
 
@@ -42,6 +42,15 @@ The game code runs unmodified. No game file is part of this project. **You need 
 3. Wait a few seconds while the game files are unpacked and the CD audio tracks are converted, then play.
 
 To run the setup again (for example with a better image), start `ssf2t.exe --setup`, or delete the `game` folder.
+
+### Linux
+
+A native Linux version is available as a single AppImage, with the same features. No Wine, no Proton, no 32-bit libraries.
+
+1. Download `SSF2T-x86_64.AppImage` from the [Releases](../../releases) page.
+2. `chmod +x SSF2T-x86_64.AppImage`, then run it. The setup asks for your disc image, as on Windows.
+
+Everything the setup creates, the settings and the `patches` and `artwork` folders go into **`ssf2t-data` next to the AppImage**. Any controller SDL recognises works as a gamepad. Details, requirements and how it works: **[docs/LINUX.md](docs/LINUX.md)**.
 
 ### Supported disc images
 
@@ -172,7 +181,9 @@ pacman -S mingw-w64-i686-gcc make
 make CC=gcc
 ```
 
-GitHub Actions builds every push and attaches `ssf2t.zip` to each release (`.github/workflows/build.yml`).
+GitHub Actions builds every push and attaches `ssf2t.zip` and `SSF2T-x86_64.AppImage` to each release (`.github/workflows/build.yml`).
+
+**Native Linux build**: `make linux` or `make appimage` (needs `gcc-multilib`, `cmake` and the SDL3 build headers; the list is in [docs/LINUX.md](docs/LINUX.md)).
 
 The only dependencies are Windows system DLLs. Direct3D 11 and the XInput DLL are loaded at run time. Without them the loader falls back to GDI or runs without a gamepad.
 
@@ -187,6 +198,8 @@ The only dependencies are Windows system DLLs. Direct3D 11 and the XInput DLL ar
 | HMI sound drivers (Sound Blaster, GUS…) | a 16-voice mixer playing the game's own samples |
 | MSCDEX + the CD's Red Book audio tracks | a virtual CD drive fed by your disc image |
 | DOS keyboard controls | XInput gamepads with remappable buttons |
+
+On Linux the same code runs in a 32-bit game process next to a 64-bit SDL3/OpenGL window process: see **[docs/LINUX.md](docs/LINUX.md)**.
 
 See **[docs/TECHNICAL.md](docs/TECHNICAL.md)** for the PE loading, interrupt and port emulation, the hooked game functions, the CD archive format (PKWARE DCL streams indexed by `IMAGE.DAT`) and the virtual CD.
 

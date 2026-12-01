@@ -10,6 +10,8 @@
 2. Run `ssf2t.exe` and pick **your own disc image** (CUE/BIN, MDS/MDF, CCD/IMG, NRG, ISO + audio tracks), or an already installed game folder (the 1.5 patch works too).
 3. Play. **F1** (or Back + Start on the pad) opens the settings.
 
+**Linux:** download **`SSF2T-x86_64.AppImage`**, make it executable (`chmod +x`) and run it. No Wine needed. Details in `docs/LINUX.md` in the repository.
+
 Upgrading from v1.0 or v1.1: replace `ssf2t.exe`. Your `game`, `cd`, `audio` folders and settings stay as they are.
 
 No game files are included. You need your own copy of the original CD.

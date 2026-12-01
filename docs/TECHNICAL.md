@@ -1,5 +1,7 @@
 # How the loader works
 
+This describes the Windows build. The Linux build runs the same game-side code (`src/core.h`) and differs only where noted in [LINUX.md](LINUX.md).
+
 ## The executable
 
 `SF2TURBO.EXE` is a **PE32** file built with Borland C++ 4.x and run under the Borland **DPMI32** extender (`32RTM.EXE` + `DPMI32VM.OVL`). It imports a handful of `kernel32`/`user32` functions, which 32RTM emulates under DOS. Its only anti-Windows check is `GetProcAddress(GetModuleHandle("kernel32.dll"), "Borland32")`, which must return non-NULL.

@@ -137,6 +137,7 @@ static const char *g_str[S_COUNT][L_COUNT] = {
 
 static const char *T(int id) { const char *s = g_str[id][g_lang]; return s ? s : g_str[id][L_EN]; }
 
+#ifdef _WIN32
 /* UTF-8 -> UTF-16 for MessageBox/dialogs */
 static WCHAR *W(const char *s)
 {
@@ -145,6 +146,7 @@ static WCHAR *W(const char *s)
     MultiByteToWideChar(CP_UTF8, 0, s, -1, b, 2048);
     return b;
 }
+#endif
 
 static void lang_init(void)
 {
@@ -153,10 +155,16 @@ static void lang_init(void)
     char *sl = strrchr(ini, '\\'); if (sl) strcpy(sl + 1, "ssf2t.ini");
     GetPrivateProfileStringA("ssf2t", "language", "", code, sizeof code, ini);
     for (int i = 0; i < L_COUNT; i++) if (!_stricmp(code, g_lang_codes[i])) { g_lang = i; return; }
+#ifdef _WIN32
     switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
     case LANG_ITALIAN: g_lang = L_IT; break;
     case LANG_PORTUGUESE: g_lang = L_PT; break;
     case LANG_SPANISH: g_lang = L_ES; break;
     default: g_lang = L_EN;
     }
+#else   /* Linux: LC_ALL / LC_MESSAGES / LANG, e.g. "it_IT.UTF-8" */
+    const char *e = getenv("LC_ALL"); if (!e || !*e) e = getenv("LC_MESSAGES"); if (!e || !*e) e = getenv("LANG");
+    g_lang = L_EN;
+    for (int i = 0; e && i < L_COUNT; i++) if (!_strnicmp(e, g_lang_codes[i], 2)) g_lang = i;
+#endif
 }

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SSF2T DOS Edition Remastered
+GenericName=Super Street Fighter II Turbo (PC CD-ROM, 1995)
+Comment=Plays your original Super Street Fighter II Turbo PC CD natively, with its CD soundtrack
+Exec=ssf2t
+Icon=ssf2t
+Terminal=false
+Categories=Game;ArcadeGame;
+StartupWMClass=ssf2t

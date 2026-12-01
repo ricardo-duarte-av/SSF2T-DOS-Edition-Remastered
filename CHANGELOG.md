@@ -5,6 +5,7 @@
 * **Official patches applied automatically.** Put the 1.5 and 1.6 patches (free on PCGamingWiki) in a `patches` folder next to `ssf2t.exe`, as `.zip`, `.7z`, self-extracting `.exe` or `PATCH.RTP`. The setup, and every start, applies the ones that fit your files in chain: 1.0 → 1.5 → 1.6. New RTPatch 2.00 reader, byte-identical to the original DOS `PATCH.EXE`.
 * **Version 1.5 (US patch) supported**, and the version previously listed as "1.5" is correctly named **1.6** (1.5 + the 1.6 patch).
 * **Closing the window saves like "Exit to DOS"**: with the X or Alt+F4 the game's configuration (keys and options changed in its menus) and the high scores are saved.
+* **Native Linux version** (`SSF2T-x86_64.AppImage`): same features as the Windows one, without Wine or Proton and without 32-bit libraries. The game runs in a small static 32-bit process next to a 64-bit SDL3/OpenGL window; any SDL-supported controller works. See [docs/LINUX.md](docs/LINUX.md).
 * **No more Windows "ding"** with Alt + key combinations. Alt+F4 closes the game.
 
 

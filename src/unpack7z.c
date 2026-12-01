@@ -2,6 +2,10 @@
    left as they are distributed. Separate translation unit: the SDK headers stay out of loader.c. */
 #include <stdlib.h>
 #include <string.h>
+#ifndef _WIN32
+#include <strings.h>
+#define _stricmp strcasecmp
+#endif
 #include "../third_party/lzma/7z.h"
 #include "../third_party/lzma/7zAlloc.h"
 #include "../third_party/lzma/7zCrc.h"

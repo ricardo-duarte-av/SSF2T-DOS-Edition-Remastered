@@ -41,3 +41,34 @@ jobs:
           else
             gh release create "$TAG" dist/ssf2t.zip --target "$GITHUB_SHA" --title "$TAG" --notes-file .github/release_notes.md
           fi
+
+  # native Linux build (no Wine): built on an older Ubuntu so the AppImage runs on older distributions too
+  linux-appimage:
+    runs-on: ubuntu-22.04
+    needs: windows-x86          # the Windows job creates the release; this one adds the AppImage to it
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib cmake pkg-config file \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxkbcommon-dev \
+            libwayland-dev wayland-protocols libdecor-0-dev libegl-dev libgl-dev \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev
+      - uses: actions/cache@v4
+        with:
+          path: build/sdl3
+          key: sdl3-3.2.26-${{ runner.os }}-ubuntu-22.04
+      - name: Build
+        run: make appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssf2t-linux
+          path: build/SSF2T-x86_64.AppImage
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.event.release.tag_name || github.ref_name }}"
+          gh release upload "$TAG" build/SSF2T-x86_64.AppImage --clobber

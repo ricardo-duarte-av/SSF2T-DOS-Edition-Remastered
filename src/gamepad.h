@@ -39,6 +39,8 @@ static const uint32_t g_padbtn_def[6] = { XB_X, XB_Y, XB_RB, XB_A, XB_B, XB_RT }
 static const uint32_t g_dirmask[4] = { XB_UP, XB_DOWN, XB_LEFT, XB_RIGHT };
 static uint32_t slot_mask(int player, int slot) { return slot < 4 ? g_dirmask[slot] : g_padbtn[player][slot - 4]; }
 
+static int g_akuma_easy;          /* F1 > Game > Akuma: 1 = holding Back (pad) or Tab completes the secret code */
+static int g_akuma_hold[2];       /* set by the pad code each frame: player n holds Back */
 static int g_menu_capture = -1;
 static void menu_set_open(int on);
 static void menu_move(int dir);
@@ -49,7 +51,6 @@ static void menu_capture_button(int player, uint32_t mask);
 static uint32_t g_pad_prev[2];
 static int g_back_combo[2];
 static DWORD g_esc_up_at;   /* rilascio ritardato di Esc: il gioco deve vederlo premuto almeno un frame */
-static volatile uint8_t g_pad_shadow[128];   /* codici interni tenuti premuti dal pad come tasti del giocatore */
 static int g_pad_present[2];
 
 /* codice interno -> scancode (bit 8 = esteso, serve il prefisso E0); 0 se non trovato */
@@ -147,6 +148,7 @@ static void pad_route(int player, uint32_t now)
     pad_apply(player, now);
 }
 
+#ifdef _WIN32   /* Linux: the window program provides pad_init() and an XInput-style reader on SDL */
 static void pad_init(void)
 {
     const char *dlls[] = { "xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll" };
@@ -156,6 +158,7 @@ static void pad_init(void)
     }
     if (!pXInputGetState) lg("gamepad: XInput non disponibile");
 }
+#endif
 
 /* chiamata dal thread della finestra a ogni giro (~5 ms) */
 static void pad_poll(void)
@@ -191,19 +194,17 @@ static void pad_poll(void)
     }
 }
 
-/* 0x1420f8 menu_key(): i menu accettano un tasto solo se e' l'UNICO premuto (scansione di 0x2dfbc0).
- * Col pad la direzione preme sia il tasto del giocatore sia la freccia: qui si ignorano i tasti "ombra"
- * del pad quando c'e' anche un altro tasto premuto. Con la sola tastiera il comportamento e' identico. */
-static void __cdecl h_menu_key(REGS *r)
+/* Akuma shortcut: while the player holds Back (or Tab on the keyboard) with the cursor on Ryu, the game's own
+   code state is set to "complete" (step 9, timer inside the window the game checks), so Jab then selects Akuma
+   exactly as if the code had been entered. Steps 0-9 only exist on the player select screen.
+   tab: Tab is held in the game window (called by the window loop). */
+static void akuma_shortcut(int tab)
 {
-    deliver_pending_safe();   /* il menu OPTIONS cicla senza punti sicuri: gli IRQ (tasti, timer) arrivano qui */
-    volatile uint8_t *ks = (volatile uint8_t *)G(V->key_state);
-    int n = 0, last = 0, n2 = 0, last2 = 0;
-    for (int c = 0; c < 0x7e; c++) {
-        if (!ks[c]) continue;
-        n++; last = c;
-        if (!g_pad_shadow[c]) { n2++; last2 = c; }
+    if (!g_akuma_easy || !V || !g_base) return;
+    for (int p = 0; p < 2; p++) {
+        if (!(g_akuma_hold[p] || tab)) continue;
+        uint32_t step = V->akuma_step + 2 * p, timer = V->akuma_timer + 2 * p;
+        if (G32(V->select_cursor + 4 * p) != 0 || G16(step) > 9) continue;
+        G16(step) = 9; G16(timer) = 0x500;
     }
-    int res = (n == 1) ? last : (n2 == 1 ? last2 : 0);
-    r->eax = (r->eax & 0xffff0000u) | (uint16_t)res;
 }

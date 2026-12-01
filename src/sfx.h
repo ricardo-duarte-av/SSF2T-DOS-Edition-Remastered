@@ -24,7 +24,7 @@ static struct {
 } g_vc[SFX_VOICES];
 static CRITICAL_SECTION g_sfxcs;
 static uint32_t g_sfx_serial, g_sfx_last;
-static int g_sfx_gain = 200;     /* volume generale effetti (256 = pieno: con piu' voci insieme satura); impostato da menu.h */
+
 static volatile LONG g_sfx_count;
 
 static void sfx_mix(int16_t *out, int frames)

@@ -9,8 +9,10 @@
  * Nothing outside the loader folder is referenced, so the folder can be renamed or moved.
  * Included by loader.c.
  */
+#ifdef _WIN32
 #include <commdlg.h>
 #include <shlobj.h>
+#endif
 #include "../third_party/blast.h"
 #define DR_MP3_IMPLEMENTATION
 #include "../third_party/dr_mp3.h"
@@ -24,10 +26,14 @@
 
 static HWND g_setup_wnd, g_setup_text;
 static char g_setup_status[512];
+static volatile LONG g_setup_status_n;   /* bumped at every new status (the Linux window polls it) */
 static void setup_status(const char *fmt, ...)
 {
     va_list ap; va_start(ap, fmt); vsnprintf(g_setup_status, sizeof g_setup_status, fmt, ap); va_end(ap);
+    InterlockedIncrement(&g_setup_status_n);
+#ifdef _WIN32
     if (g_setup_text) PostMessageA(g_setup_wnd, WM_APP, 0, 0);
+#endif
     lg("setup: %s", g_setup_status);
 }
 
@@ -327,10 +333,13 @@ static DWORD WINAPI setup_worker(LPVOID arg)
     }
     j->ok = 1;
 done:
+#ifdef _WIN32
     if (g_setup_wnd) PostMessageA(g_setup_wnd, WM_APP + 1, 0, 0);
+#endif
     return 0;
 }
 
+#ifdef _WIN32   /* Linux: setup_main() is in the window program (SDL dialogs) */
 /* ------------------------------------------------------------------ user interface */
 static LRESULT CALLBACK setup_wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
 {
@@ -411,3 +420,4 @@ static int setup_main(const char *base, const char *src)
     if (!quiet) MessageBoxW(NULL, W(m), W(T(S_SETUP_TITLE)), MB_ICONINFORMATION);
     return 1;
 }
+#endif

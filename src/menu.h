@@ -8,7 +8,7 @@
 
 static int g_menu_sel = 1, g_menu_top;
 static int g_fullscreen;
-static int g_music_vol = 100, g_sfx_vol = 78;
+static int g_sfx_vol = 78;
 static char g_ini_path[MAX_PATH];
 static char g_menu_msg[160];
 
@@ -72,6 +72,7 @@ static void cfg_save(void)
     for (int p = 0; p < 2; p++) for (int i = 0; i < 6; i++) { char k[32]; sprintf(k, "pad%d_colpo%d", p + 1, i + 1); ini_set(k, (int)g_padbtn[p][i]); }
 }
 
+#ifdef _WIN32   /* Linux: the window program provides set_fullscreen() and open_folder() */
 /* ------------------------------------------------------------------ schermo intero senza bordi */
 static RECT g_win_rect;
 static void set_fullscreen(int on)
@@ -92,6 +93,12 @@ static void set_fullscreen(int on)
         else SetWindowPos(g_hwnd, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_FRAMECHANGED);
     }
 }
+static void open_folder(const char *dir) { ShellExecuteA(NULL, "open", dir, NULL, NULL, SW_SHOWNORMAL); }
+#else
+static void platform_fullscreen(int on);   /* frontend_sdl.c */
+static void open_folder(const char *dir);
+static void set_fullscreen(int on) { g_fullscreen = on; platform_fullscreen(on); }
+#endif
 
 /* ------------------------------------------------------------------ voci del menu */
 enum { IT_HDR, IT_CHOICE, IT_PERC, IT_BTN, IT_ACT };
@@ -280,7 +287,7 @@ static void menu_activate(void)
         if (it->arg == 3) { cfg_save(); lg("uscita dal menu"); ExitProcess(0); }
         if (it->arg == 4) {   /* apre Esplora risorse; per vedere i file nuovi basta richiudere e riaprire il menu */
             if (g_fullscreen) set_fullscreen(0);
-            ShellExecuteA(NULL, "open", g_art_dir, NULL, NULL, SW_SHOWNORMAL);
+            open_folder(g_art_dir);
             menu_set_open(0);
         }
     }
