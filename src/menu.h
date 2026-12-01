@@ -142,9 +142,7 @@ static void menu_build(void)
     ADD(IT_CHOICE, T(S_ART_IMAGE), &g_art_sel, g_art_opts, g_art_n, 2);
     ADD(IT_CHOICE, T(S_ART_FIT), &g_art_fit, o_artfit, 2, 0);
     ADD(IT_PERC, T(S_GAME_SIZE), &g_game_size, NULL, 0, 5);
-#ifdef _WIN32   /* move list panels: drawn with GDI, not on Linux yet */
     ADD(IT_CHOICE, T(S_PANELS), &g_panels, o_panels, 3, 0);
-#endif
     ADD(IT_ACT, T(S_ART_OPEN), NULL, NULL, 0, 4);
     ADD(IT_HDR, T(S_HDR_AUDIO), NULL, NULL, 0, 0);
     ADD(IT_PERC, T(S_MUSIC_VOL), &g_music_vol, NULL, 0, 0);

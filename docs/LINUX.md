@@ -2,8 +2,7 @@
 
 The Linux version is the same loader as the Windows one, rebuilt natively: no Wine, no Proton, no DOSBox. It
 offers the same features: setup from the disc image, official patches, CD music, filters, artwork, the F1 menu,
-gamepads, the Akuma and Super shortcuts, saving when the window is closed. It ships as a single AppImage.
-Not yet on Linux: the move list side panels (*F1 → Artwork*), which the Windows version draws with GDI.
+gamepads, the Akuma and Super shortcuts, the move list panels, saving when the window is closed. It ships as a single AppImage.
 
 ## Running it
 
@@ -26,6 +25,9 @@ If that folder cannot be written, `~/.local/share/ssf2t` is used. `SSF2T_HOME=/s
 **Gamepads.** Any controller SDL knows (Xbox, PlayStation, Switch Pro, 8BitDo and most others), with the Xbox
 button names in the F1 menu: A = bottom, B = right, X = left, Y = top.
 
+**Move list panels** are drawn with DejaVu Sans, which comes with the AppImage (if you build it yourself, it is
+taken from the system: `fonts-dejavu-core` on Debian / Ubuntu).
+
 **File dialogs** (setup) use the desktop's file chooser through xdg-desktop-portal, or zenity. Without either one,
 run the setup with `--setup <image>`.
 
@@ -37,7 +39,7 @@ The game's code is the original 32-bit x86 code, run natively, so it needs a 32-
 | Program | | Does |
 |---|---|---|
 | `ssf2t-core` | 32-bit, static (no library from the system) | loads `SF2TURBO.EXE`, runs it, emulates its hardware: the same `core.h` as Windows |
-| `ssf2t` | 64-bit, SDL3 + OpenGL | window, filters, artwork, F1 menu, keyboard, gamepads, sound output, setup, patches |
+| `ssf2t` | 64-bit, SDL3 + OpenGL | window, filters, artwork, move list panels, F1 menu, keyboard, gamepads, sound output, setup, patches |
 
 They share one memory block (`memfd`): frame buffer, palette, frame counter, keyboard queue, settings, the sound
 ring, and the **game image itself**, so the gamepad and menu code read the game's key tables exactly as the
@@ -66,7 +68,7 @@ What changes in `ssf2t-core` compared with Windows (`src/compat_posix.h`, `src/c
 sudo apt install gcc-multilib cmake pkg-config \
   libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxkbcommon-dev \
   libwayland-dev wayland-protocols libdecor-0-dev libegl-dev libgl-dev \
-  libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev
+  libasound2-dev libpulse-dev libpipewire-0.3-dev libdbus-1-dev libudev-dev fonts-dejavu-core
 make linux       # build/ssf2t + build/ssf2t-core (SDL3 is downloaded, checked and built static the first time)
 make appimage    # build/SSF2T-x86_64.AppImage
 ```
@@ -78,7 +80,7 @@ libraries at run time, and only needs `libc` and `libm` to start.
 ## Testing without a screen
 
 The test variables of the Windows version work (`SF2T_SHOT`, `SF2T_SHOTFINAL`, `SF2T_EXIT`, `SF2T_AUTOKEY`,
-`SF2T_RAWSC`, `SF2T_AUTOVK`, `SF2T_FAKEPAD`, `SF2T_CLOSEAT`, `SF2T_WATCH`, `SF2T_MEMDUMP`). With SDL's offscreen
+`SF2T_RAWSC`, `SF2T_AUTOVK`, `SF2T_FAKEPAD`, `SF2T_CLOSEAT`, `SF2T_WATCH`, `SF2T_POKE`, `SF2T_MEMDUMP`), plus `SF2T_WINSIZE=WxH` for the starting window size. With SDL's offscreen
 driver the whole program runs headless, OpenGL included:
 
 ```sh

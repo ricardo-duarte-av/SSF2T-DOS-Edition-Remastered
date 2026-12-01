@@ -74,9 +74,9 @@ static const char g_vs_src[] =
 
 static const char g_fs_src[] =
 "#version 330 core\n"
-"uniform sampler2D tIdx, tPal, tOvl, tArt;\n"
+"uniform sampler2D tIdx, tPal, tOvl, tArt, tSide;\n"
 "uniform vec2 outSize, viewPos, viewSize, artPos, artSize;\n"
-"uniform float filt, scan, curve, mask, vign, ovlOn, bloom, artOn, artAlpha;\n"
+"uniform float filt, scan, curve, mask, vign, ovlOn, bloom, artOn, artAlpha, sideOn;\n"
 "out vec4 frag;\n"
 "vec3 px(ivec2 p) { p = clamp(p, ivec2(0, 0), ivec2(319, 199)); float i = texelFetch(tIdx, p, 0).r;\n"
 "  return texelFetch(tPal, ivec2(int(i * 255.0 + 0.5), 0), 0).rgb; }\n"
@@ -119,12 +119,17 @@ static const char g_fs_src[] =
 "    }\n"
 "  }\n"
 "  if (artOn > 0.0) { if (!inside) col = art.rgb * art.a; else if (artAlpha > 0.0) col = mix(col, art.rgb, art.a); }\n"
+"  if (sideOn > 0.0 && !inside) { vec4 s = texelFetch(tSide, ivec2(pos), 0); col = mix(col, s.rgb, s.a); }\n"
 "  if (ovlOn > 0.0 && inside) { vec4 o = texture(tOvl, uv0); col = mix(col, o.rgb, o.a); }\n"
 "  frag = vec4(col, 1.0);\n"
 "}\n";
 
 static GLuint g_prog, g_vao, g_t_idx, g_t_pal, g_t_ovl, g_t_none;
-static GLint u_outSize, u_viewPos, u_viewSize, u_artPos, u_artSize, u_filt, u_scan, u_curve, u_mask, u_vign, u_ovlOn, u_bloom, u_artOn, u_artAlpha;
+static GLint u_outSize, u_viewPos, u_viewSize, u_artPos, u_artSize, u_filt, u_scan, u_curve, u_mask, u_vign, u_ovlOn, u_bloom, u_artOn, u_artAlpha, u_sideOn;
+/* move list panels (panels_gl.h): a window-sized RGBA layer over the sides */
+static void panels_update(int vx, int vy, int vw, int vh);
+static int g_side_on;
+static GLuint g_t_side;
 
 static GLuint gl_shader(GLenum type, const char *src)
 {
@@ -157,10 +162,11 @@ static int gl_init(void)
     if (!ok) { char log[2048]; glGetProgramInfoLog(g_prog, sizeof log, NULL, log); lg("video: link error: %s", log); return 0; }
     glUseProgram(g_prog);
 #define U(n) u_##n = glGetUniformLocation(g_prog, #n)
-    U(outSize); U(viewPos); U(viewSize); U(artPos); U(artSize); U(filt); U(scan); U(curve); U(mask); U(vign); U(ovlOn); U(bloom); U(artOn); U(artAlpha);
+    U(outSize); U(viewPos); U(viewSize); U(artPos); U(artSize); U(filt); U(scan); U(curve); U(mask); U(vign); U(ovlOn); U(bloom); U(artOn); U(artAlpha); U(sideOn);
 #undef U
     glUniform1i(glGetUniformLocation(g_prog, "tIdx"), 0); glUniform1i(glGetUniformLocation(g_prog, "tPal"), 1);
     glUniform1i(glGetUniformLocation(g_prog, "tOvl"), 2); glUniform1i(glGetUniformLocation(g_prog, "tArt"), 3);
+    glUniform1i(glGetUniformLocation(g_prog, "tSide"), 4);
     glGenVertexArrays(1, &g_vao); glBindVertexArray(g_vao);
     pglPixelStorei(GL_UNPACK_ALIGNMENT, 1); pglPixelStorei(GL_PACK_ALIGNMENT, 1);
     g_t_idx = gl_tex(320, 200, GL_R8, GL_RED, 0);
@@ -214,6 +220,9 @@ static void gl_present(SDL_Window *win, const uint8_t *vga, const uint8_t *pal6,
     if (ovl_on && InterlockedExchange(&g_ovl_dirty, 0)) pglTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, OVL_W, OVL_H, GL_RGBA, GL_UNSIGNED_BYTE, g_ovl);
     pglActiveTexture(GL_TEXTURE3); pglBindTexture(GL_TEXTURE_2D, g_t_art ? g_t_art : g_t_none);
     int vx, vy, vw, vh; view_rect(g_bb_w, g_bb_h, g_vid.scale, &vx, &vy, &vw, &vh);
+    panels_update(vx, vy, vw, vh);
+    pglActiveTexture(GL_TEXTURE4); pglBindTexture(GL_TEXTURE_2D, g_side_on && g_t_side ? g_t_side : g_t_none);
+    glUniform1f(u_sideOn, g_side_on && g_t_side ? 1.0f : 0.0f);
     glUniform2f(u_outSize, (float)g_bb_w, (float)g_bb_h); glUniform2f(u_viewPos, (float)vx, (float)vy); glUniform2f(u_viewSize, (float)vw, (float)vh);
     glUniform1f(u_filt, (float)g_vid.filter); glUniform1f(u_scan, g_vid.scan / 100.0f); glUniform1f(u_curve, g_vid.curve / 100.0f * 0.6f);
     glUniform1f(u_mask, g_vid.mask ? 0.35f : 0.0f); glUniform1f(u_vign, g_vid.vignette ? 0.35f : 0.0f); glUniform1f(u_ovlOn, ovl_on ? 1.0f : 0.0f);

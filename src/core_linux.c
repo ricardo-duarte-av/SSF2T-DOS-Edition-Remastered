@@ -136,7 +136,7 @@ int main(int argc, char **argv)
     snprintf(cd_dir, MAX_PATH, "%s\\cd", base);
     snprintf(audio_dir, MAX_PATH, "%s\\audio", base);
     snprintf(exe_path, MAX_PATH, "%s\\SF2TURBO.EXE", game_dir);
-    { char b[MAX_PATH * 2]; char abs[MAX_PATH * 2];   /* the CD folder must stay valid after the chdir into game\ */
+    { char b[MAX_PATH * 2]; char abs[PATH_MAX];   /* the CD folder must stay valid after the chdir into game\ (realpath needs PATH_MAX) */
       if (realpath(xpath(cd_dir, b), abs)) snprintf(cd_dir, MAX_PATH, "%s", abs);
       if (realpath(xpath(audio_dir, b), abs)) snprintf(audio_dir, MAX_PATH, "%s", abs);
       if (realpath(xpath(exe_path, b), abs)) snprintf(exe_path, MAX_PATH, "%s", abs); }

@@ -8,6 +8,8 @@
 | **dr_mp3**, **dr_flac**, **dr_wav** by David Reid | `third_party/dr_*.h` | Public domain (Unlicense) or MIT-0, your choice |
 | **stb_vorbis** by Sean Barrett and contributors | `third_party/stb_vorbis.c` | Public domain (Unlicense) or MIT, your choice |
 | **stb_image** by Sean Barrett and contributors (artwork loading, Linux version) | `third_party/stb_image.h` | Public domain (Unlicense) or MIT, your choice |
+| **stb_truetype** by Sean Barrett and contributors (move list panel text, Linux version) | `third_party/stb_truetype.h` | Public domain (Unlicense) or MIT, your choice |
+| **DejaVu Sans** fonts (move list panels, Linux version; copied into the AppImage at build time, with their licence) | not in the repository | Bitstream Vera / DejaVu free font licence |
 | **SDL3** (window, OpenGL, sound, gamepads, file dialogs; Linux version, linked statically into the AppImage, downloaded at build time) | not in the repository | zlib licence |
 | **DejaVu Sans Mono Bold** glyphs, rasterised to an 8×16 bitmap font for the settings menu | `src/font.h` | Bitstream Vera / DejaVu font licence (free use, modification and redistribution) |
 

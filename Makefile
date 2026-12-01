@@ -42,13 +42,18 @@ clean:
 #   make linux        both programs, runnable from build/
 #   make appimage     build/SSF2T-x86_64.AppImage
 LCC      ?= gcc
-LFLAGS   ?= -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-discarded-qualifiers
+# the hardening Ubuntu's gcc turns on by default (the CI builds there), so local builds behave the same
+LFLAGS   ?= -O2 -Wall -Wno-unused-function -Wno-format-truncation -Wno-discarded-qualifiers \
+            -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fstack-protector-strong
 SDL3_VER  = 3.2.26
 SDL3_SHA  = dad488474a51a0b01d547cd2834893d6299328d2e30f479a3564088b5476bae2
 SDL3      = build/sdl3
 FE_SRC    = src/frontend_sdl.c src/unpack7z.c third_party/blast.c third_party/stb_vorbis.c third_party/puff.c $(LZMA)
 APPIMAGETOOL ?= build/appimagetool-x86_64.AppImage
 APPDIR    = build/AppDir
+# DejaVu Sans for the move list panels (Debian/Ubuntu: fonts-dejavu-core), shipped in the AppImage
+DEJAVU    ?= /usr/share/fonts/truetype/dejavu
+DEJAVU_LICENSE ?= /usr/share/doc/fonts-dejavu-core/copyright
 
 linux: build/ssf2t-core build/ssf2t
 
@@ -78,7 +83,10 @@ appimage: linux $(APPIMAGETOOL)
 	mkdir -p $(APPDIR)/usr/bin $(APPDIR)/usr/share/ssf2t/artwork $(APPDIR)/usr/share/applications \
 		$(APPDIR)/usr/share/icons/hicolor/256x256/apps
 	cp -f build/ssf2t build/ssf2t-core $(APPDIR)/usr/bin/ && strip $(APPDIR)/usr/bin/ssf2t $(APPDIR)/usr/bin/ssf2t-core
-	cp -f artwork/example_cabinet.png $(APPDIR)/usr/share/ssf2t/artwork/
+	cp -f artwork/example_cabinet.png artwork/example_panels.png $(APPDIR)/usr/share/ssf2t/artwork/
+	mkdir -p $(APPDIR)/usr/share/ssf2t/fonts
+	cp -f $(DEJAVU)/DejaVuSans.ttf $(DEJAVU)/DejaVuSans-Bold.ttf $(APPDIR)/usr/share/ssf2t/fonts/
+	cp -f $(DEJAVU_LICENSE) $(APPDIR)/usr/share/ssf2t/fonts/DejaVu-LICENSE
 	cp -f README.md README.it.md LICENSE THIRD_PARTY.md CHANGELOG.md $(APPDIR)/usr/share/ssf2t/
 	cp -f res/ssf2t.desktop $(APPDIR)/ && cp -f res/ssf2t.desktop $(APPDIR)/usr/share/applications/
 	cp -f res/ssf2t.png $(APPDIR)/ && cp -f res/ssf2t.png $(APPDIR)/usr/share/icons/hicolor/256x256/apps/

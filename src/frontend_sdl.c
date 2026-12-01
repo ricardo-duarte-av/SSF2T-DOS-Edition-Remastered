@@ -21,13 +21,13 @@ extern char **environ;
 #include "shared.h"
 #include "gamepad.h"
 #include "video_gl.h"
+static char g_base_dir[MAX_PATH], g_exe_dir[MAX_PATH];
 #include "artwork_gl.h"
-static int g_panels;                /* move list panels (panels.h): Windows only for now, drawn with GDI */
+#include "panels_gl.h"
 #include "menu.h"
 #include "setup.h"
 
 static SDL_Window *g_win;
-static char g_base_dir[MAX_PATH], g_exe_dir[MAX_PATH];
 static pid_t g_core_pid;
 static int g_shm_fd = -1;
 
@@ -286,11 +286,14 @@ static void find_folders(void)
     struct stat st;
     if (stat(art, &st) != 0) {
         mkdir_p(art);
-        char src[MAX_PATH], dst[MAX_PATH];
-        snprintf(src, sizeof src, "%s/../share/ssf2t/artwork/example_cabinet.png", g_exe_dir);
-        if (stat(src, &st) != 0) snprintf(src, sizeof src, "%s/artwork/example_cabinet.png", g_exe_dir);
-        snprintf(dst, sizeof dst, "%s/example_cabinet.png", art);
-        if (stat(src, &st) == 0) CopyFileA(src, dst, TRUE);
+        static const char *const ex[] = { "example_cabinet.png", "example_panels.png" };
+        for (int i = 0; i < 2; i++) {
+            char src[MAX_PATH], dst[MAX_PATH];
+            snprintf(src, sizeof src, "%s/../share/ssf2t/artwork/%s", g_exe_dir, ex[i]);
+            if (stat(src, &st) != 0) snprintf(src, sizeof src, "%s/artwork/%s", g_exe_dir, ex[i]);
+            snprintf(dst, sizeof dst, "%s/%s", art, ex[i]);
+            if (stat(src, &st) == 0) CopyFileA(src, dst, TRUE);
+        }
     }
 }
 
@@ -365,7 +368,7 @@ static void key_event(const SDL_KeyboardEvent *k)
 }
 
 /* test options, as on Windows: SF2T_SHOT, SF2T_SHOTFINAL, SF2T_EXIT, SF2T_AUTOKEY, SF2T_AUTOVK, SF2T_RAWSC,
-   SF2T_CLOSEAT, SF2T_WATCH, SF2T_POKE, SF2T_MEMDUMP (and SF2T_FAKEPAD in gamepad.h) */
+   SF2T_CLOSEAT, SF2T_WATCH, SF2T_POKE, SF2T_MEMDUMP, SF2T_WINSIZE (and SF2T_FAKEPAD in gamepad.h) */
 static void test_hooks(LONG last)
 {
     LONG f = g_frames;
@@ -464,7 +467,12 @@ int main(int argc, char **argv)
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    g_win = SDL_CreateWindow("Super Street Fighter II Turbo - loader", 320 * 3, 240 * 3, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+    int win_w = 320 * 3, win_h = 240 * 3;
+    {   /* test: SF2T_WINSIZE=WxH, the starting window size (e.g. widescreen under the offscreen driver) */
+        const char *e = getenv("SF2T_WINSIZE"); int w, h;
+        if (e && sscanf(e, "%dx%d", &w, &h) == 2 && w > 0 && h > 0) { win_w = w; win_h = h; }
+    }
+    g_win = SDL_CreateWindow("Super Street Fighter II Turbo - loader", win_w, win_h, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
     SDL_GLContext gl = g_win ? SDL_GL_CreateContext(g_win) : NULL;
     if (!g_win || !gl) {
         lg("window / OpenGL 3.3 context: %s", SDL_GetError());
